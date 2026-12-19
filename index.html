@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Letter to Picture</title>
+</head>
+<body style="font-family: Arial, sans-serif; text-align: center; margin-top: 40px;">
+
+  <h1>Type a letter</h1>
+
+  <input id="letter" maxlength="1" style="font-size: 40px; width: 70px; text-align: center;">
+  <button id="go" style="font-size: 24px;">Show picture</button>
+
+  <p id="message" style="font-size: 26px;"></p>
+  <img id="picture" alt="" style="max-width: 300px;">
+
+<script>
+  // STEP 1: Paste your own Supabase details between the quotes
+  const SUPABASE_URL = "https://rfhveikgatbxstwfhekq.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_xZS5UWcZar3Tm33Fj5fF-g_I4Wa8TIL";
+
+  // STEP 2: What happens when the button is pressed
+  document.getElementById("go").onclick = async function () {
+    const letter = document.getElementById("letter").value.trim().toUpperCase();
+    const message = document.getElementById("message");
+    const picture = document.getElementById("picture");
+
+    picture.removeAttribute("src");
+
+    if (letter < "A" || letter > "Z" || letter.length !== 1) {
+      message.textContent = "Please type one letter from A to Z.";
+      return;
+    }
+
+    message.textContent = "Asking Supabase...";
+
+    // STEP 3: Ask the Supabase database for this letter's row
+    const url = SUPABASE_URL + "/rest/v1/letters?letter=eq." + letter + "&select=word,image_url";
+    const response = await fetch(url, { headers: { apikey: SUPABASE_KEY } });
+    const rows = await response.json();
+
+    // STEP 4: Show the picture, or say it was not found
+    if (response.ok && rows.length > 0) {
+      message.textContent = letter + " is for " + rows[0].word;
+      picture.src = rows[0].image_url;
+    } else {
+      message.textContent = "No picture for " + letter + " yet.";
+    }
+  };
+</script>
+
+</body>
+</html>
